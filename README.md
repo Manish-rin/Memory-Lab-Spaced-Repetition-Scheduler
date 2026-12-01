@@ -65,8 +65,6 @@ python src/evaluate.py    # write diagnostic reports to reports/
 streamlit run app.py
 ```
 
-> You can skip steps 3-4 and run only step 5 if trained model artifacts are already committed to the repo.
-
 ---
 
 ## How Adaptive Card-Based Recall Works
