@@ -1,15 +1,19 @@
-# MemoryLab: Adaptive Spaced-Repetition Memory Scheduler
+<div id="top" align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Frontend-Tailwind_CSS-38B2AC?logo=tailwind-css&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
-![Polars](https://img.shields.io/badge/ETL-Polars-CD792C?logo=polars&logoColor=white)
-![Dataset](https://img.shields.io/badge/Dataset-MaiMemo_1.08M_Logs-6366F1)
-![ROC-AUC](https://img.shields.io/badge/Test_ROC--AUC-0.7076-10B981)
-![Dataset License](https://img.shields.io/badge/Dataset_License-CC--BY--NC--4.0-lightgrey)
+# Memory-Lab: Adaptive Spaced-Repetition Scheduler
+
+**Calibrated, Monotonic Gradient-Boosted Forgetting Curves & Interactive Review Planner**
+
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![Polars](https://img.shields.io/badge/Polars-CD792C?style=for-the-badge&logo=polars&logoColor=white)](https://pola.rs/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0080ff?style=for-the-badge)](LICENSE)
 
 **MemoryLab** is an end-to-end machine learning system and interactive app that models personalized Ebbinghaus forgetting curves from real student review logs. It then picks the next review interval right before predicted recall drops below a target retention threshold.
+
+</div>
 
 Instead of fixed schedules (`1 -> 3 -> 7 -> 15` days) or SM-2 style multipliers, MemoryLab predicts the recall probability $P(r_i = 1 \mid \mathbf{x}_i, \Delta t)$ for every candidate delay $\Delta t \in [1, 90]$ days, using **monotonically constrained, isotonic-calibrated Gradient Boosted Decision Trees**.
 
@@ -279,7 +283,6 @@ Diagnostic plots (calibration curves, SHAP, etc.) are written to `reports/`.
 ## License & Citation
 
 - **Dataset:** MaiMemo Inc., [`Maimemo/student-memory-logs`](https://huggingface.co/datasets/Maimemo/student-memory-logs), licensed under **CC-BY-NC-4.0**.
-- **Code:** add a `LICENSE` file to the repository and reference it here.
 
 ```bibtex
 @inproceedings{ye2022stochastic,
