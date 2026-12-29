@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 132" fill="none">
+<defs>
+  <linearGradient id="left" x2="1" y2="0.4"><stop stop-color="#fff"/><stop offset=".73" stop-color="#faf9ff"/><stop offset="1" stop-color="#ded7ff"/></linearGradient>
+  <linearGradient id="right"><stop stop-color="#d5ccff"/><stop offset=".28" stop-color="#f5f2ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <path id="star" d="M0-10Q1-1 8 0 1 1 0 10 -1 1-8 0 -1-1 0-10Z"/>
+</defs>
+<ellipse cx="212" cy="114" rx="132" ry="7" fill="#9381e0" opacity=".13"/>
+<path d="M1 76C39 31 90 53 68 71 53 82 48 38 109 36 153 35 158 12 146 13 133 15 158 47 224 22" stroke="#9380dd" stroke-dasharray="4 5" stroke-width="1.4" stroke-linecap="round"/>
+<g stroke="#6048c3" stroke-width="1.6" stroke-linejoin="round">
+ <path d="M216 20 264 4 244 35 237 23Z" fill="#e9e3ff"/>
+ <path d="m237 23-3 9 30-28Z" fill="#ab96fc"/>
+ <path d="m234 32-2-11 32-17Z" fill="#ccbcff"/>
+</g>
+<g stroke="#7964cc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#c0b2f9" d="M296 106Q307 76 337 73Q332 96 296 106M301 95Q284 63 301 45Q315 68 301 95"/>
+ <path fill="#a492ee" d="M305 90Q298 55 331 33Q336 61 305 90"/>
+ <path d="M300 105q11-36 24-57m-23 42-1-25m6 33 19-16"/>
+ <path fill="#c2b6fa" d="M131 105Q127 68 92 58Q91 93 131 105"/>
+ <path d="M130 104Q120 87 103 72"/>
+</g>
+<g stroke="#49388e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+ <path fill="#8062ee" d="m98 99 28-42 79 17 76-16 34 39-2 5-97 12q-8 10-20 1l-96-10Z"/>
+ <path fill="#a895ff" d="m98 99 32-46 75 21 77-20 33 43-100 12q-9 12-20 1Z"/>
+ <path fill="#d2c7ff" d="m110 96 24-44q44-5 71 20 20-19 73-19l24 41-94 15Z"/>
+ <path fill="#efebff" d="m113 91 20-41c24-4 53-3 72 19 22-18 55-22 76-19l18 40-94 18Z"/>
+ <path fill="url(#left)" d="M205 108Q168 88 118 87l18-44q42-4 69 22Z"/>
+ <path fill="url(#right)" d="M205 108q39-23 89-23l-18-44q-43-3-71 24Z"/>
+ <path d="M205 65v42"/>
+</g>
+<g stroke="#b6a7ed" stroke-width="1.65" stroke-linecap="round">
+ <path d="M145 54q26 0 46 14m-49-7q26 1 48 14m-51-7q26 1 49 13m-51-6q19 0 32 6m47-13q19-14 50-17m-48 24q19-13 50-17m-48 24q21-13 51-17m-47 22q13-8 25-10"/>
+</g>
+<path d="M165 93q10 4 14 6l-11 20-4-8-10 3Z" fill="#ffc66d" stroke="#654575" stroke-width="1.6" stroke-linejoin="round"/>
+<g fill="#ffbc4e" stroke="#e29630" stroke-width=".7"><use href="#star" transform="translate(96 37) scale(1.12)"/><use href="#star" transform="translate(288 23) scale(.85)"/><use href="#star" transform="translate(352 91) scale(.7)"/></g>
+<g fill="#9078ee"><use href="#star" transform="translate(183 37) scale(.6)"/><use href="#star" transform="translate(72 97)"/><circle cx="340" cy="57" r="2.3"/><circle cx="121" cy="28" r="2.2"/></g>
+</svg>

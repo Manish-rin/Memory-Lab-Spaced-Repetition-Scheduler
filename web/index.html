@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plan a vocabulary review, explore your forgetting curve and see how Memory Lab calculates the next study date.">
+<title>Review planner · Memory Lab</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="icons.js"></script>
+<script defer src="ssp.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="shell nav">
+<a class="logo" href="#planner"><img src="logo.svg" width="39" height="39" alt="">Memory Lab</a>
+<nav><a href="#planner" aria-current="page"><i data-icon="grid"></i>Planner</a><a href="#words"><i data-icon="books"></i>My words<span id="count" hidden></span></a></nav>
+<div class="tools"><button id="help"><i data-icon="help"></i>How it works</button><span></span><button id="theme" aria-label="Switch to dark mode"><i data-icon="moon"></i></button></div>
+</div></header>
+<main class="shell">
+<div class="hero">
+<div><h1 id="pageTitle">Review planner</h1>
+<p id="intro">Find the best time to revisit a word before it slips away.</p></div>
+<img src="book.svg" alt="">
+</div>
+<section id="planner">
+<div class="panels">
+<form id="study" class="card">
+<h2><i data-icon="sliders"></i>Study details</h2>
+<div class="field">
+<label for="word">Word or phrase</label>
+<div class="input"><i data-icon="book"></i><input id="word" placeholder="Type any word or phrase" required maxlength="100" autocomplete="off" value="Serendipity"><button type="button" id="clear" aria-label="Clear word"><i data-icon="x"></i></button></div>
+<div class="source"><span id="match" aria-live="polite"></span><button type="button" id="difficulty" hidden></button></div>
+</div>
+<div class="field">
+<div class="pair"><span id="famLabel">Familiarity</span><button type="button" id="editHistory">Edit history<i data-icon="chevron"></i></button></div>
+<div id="levels" role="group" aria-labelledby="famLabel">
+<button type="button" data-level="new" aria-pressed="false"><i data-icon="sprout"></i>New</button>
+<button type="button" data-level="learning" aria-pressed="true"><i data-icon="plant"></i>Learning</button>
+<button type="button" data-level="familiar" aria-pressed="false"><i data-icon="tree"></i>Familiar</button>
+</div>
+<p id="historyNote" class="small"></p>
+</div>
+<div class="field">
+<label for="last">Last studied</label>
+<button class="input date" id="last" type="button"><i data-icon="date"></i><span id="lastText">Today</span><i data-icon="down"></i></button>
+</div>
+<div class="field" id="scheduling">
+<div class="pair"><span id="methodLabel">Scheduling method</span><button type="button" id="methodHelp" aria-label="Compare scheduling methods" class="info"><i data-icon="info"></i></button></div>
+<div class="segments" role="group" aria-labelledby="methodLabel">
+<button type="button" data-method="ssp" aria-pressed="true">SSP-MMC</button>
+<button type="button" data-method="threshold" aria-pressed="false">Recall goal</button>
+</div>
+<p id="methodNote" class="small">Minimize total review time for lasting recall.</p>
+<div id="targetControls" hidden>
+<div class="pair"><label for="goal">Recall goal <button type="button" aria-label="About recall goals" class="info" id="goalHelp"><i data-icon="info"></i></button></label><output id="goalLabel" for="goal">80%</output></div>
+<input type="range" min="60" max="95" step="1" value="80" id="goal">
+<div class="ends"><span>60%</span><span>95%</span></div>
+</div>
+</div>
+<p id="error" role="alert" hidden></p>
+<button type="submit" class="primary" id="calculate"><i data-icon="spark"></i>Calculate schedule</button>
+</form>
+<section class="card forecast" aria-label="Memory forecast" id="result">
+<div class="pair resultHead">
+<h2 id="resultWord">Serendipity</h2>
+<button id="save" class="outline" disabled><i data-icon="bookmark"></i>Save word</button>
+</div>
+<div id="outcomes" aria-live="polite">
+<article class="review"><div class="bubble"><i data-icon="calendar"></i></div><div><h3>Next review</h3><strong id="reviewTime">—</strong><p id="reviewDate"></p></div></article>
+<article class="forget"><div class="bubble"><i data-icon="brain"></i></div><div><h3>50% recall <button class="info" id="halfHelp" aria-label="What does 50% recall mean?"><i data-icon="info"></i></button></h3><strong id="halfTime">—</strong><p id="halfDate"></p></div></article>
+</div>
+<div class="pair chartHead"><h3>Forgetting curve <button class="info" id="curveHelp" aria-label="About the forgetting curve"><i data-icon="info"></i></button></h3>
+<div class="select"><select aria-label="Chart time period" id="period"><option value="auto">Auto</option><option value="1">24 hours</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select><i data-icon="down"></i></div>
+</div>
+<div id="chart" tabindex="0" role="img" aria-label="Estimated recall over time"></div>
+<div class="axis">Time since last study</div>
+<div id="decision" hidden><i data-icon="spark"></i><span id="decisionText"></span><button id="why" type="button">See why <i data-icon="chevron"></i></button></div>
+<p id="status" role="status"></p>
+</section>
+</div>
+<details class="card" id="explanation">
+<summary><i data-icon="calculator"></i>How was this calculated?<i data-icon="down"></i></summary>
+<div id="math"></div>
+</details>
+</section>
+<section id="words" hidden>
+<div class="card"><div class="pair"><h2>Review list</h2><button id="add" class="outline"><i data-icon="plus"></i>Add word</button></div><div id="list"></div></div>
+</section>
+<footer><span><i data-icon="database"></i><span id="dataMode">Memory Lab</span></span>
+<span>Saved words stay in this browser.</span>
+<a href="https://github.com/Manish-rin/Memory-Lab-Spaced-Repetition-Scheduler" target="_blank" rel="noreferrer">Project on GitHub <i data-icon="chevron"></i></a></footer>
+</main>
+<dialog id="modal"><div class="pair"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><i data-icon="x"></i></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
