@@ -64,7 +64,7 @@ $("modal").onclick=e=>{if(e.target===$("modal")){
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$("modal").close();
 }};
 $("help").onclick=()=>modal("How it works",`
-<h3>1. Choose something to remember</h3><p>Enter a word or short phrase. Starter mode uses a suggested rating you can edit. With the MaiMemo word list installed, we use next-day recall rates or estimate difficulty from spelling. Click the rating to adjust it.</p>
+<h3>1. Choose something to remember</h3><p>Enter a word or short phrase. ${typeof browserForecast === "function" ? "This public planner uses an editable starting rating and calculates your schedule entirely in the browser. Your words and review history stay on this device." : "Starter mode uses a suggested rating you can edit. With the MaiMemo word list installed, we use next-day recall rates or estimate difficulty from spelling."} Click the rating to adjust it.</p>
 <h3>2. Tell us how you studied</h3><p>New means you just learned it. Learning assumes you remembered it once after a day. Familiar assumes a second success three days later. Use Edit history to enter your own results instead.</p>
 <h3>3. Choose how to plan</h3><p>SSP-MMC compares possible review days and estimates your total time spent practising until your memory reaches a 360-day half-life. Recall goal lets you pick a percentage instead. An 80% goal means about an 8 in 10 chance of remembering at review time.</p>
 <h3>4. Come back to practise</h3><p>Calculate and save the word. In My words, test yourself and log whether you remembered. Your next review will adjust. Saved words stay in this browser. There are no automatic notifications.</p>
@@ -157,6 +157,7 @@ function details(){
   return {method,word:clean($("word").value),goal:+$("goal").value,history:historyRows,override};
 }
 async function predict(data){
+  if(typeof browserForecast === "function") return browserForecast(data);
   const res=await fetch("/api/forecast",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
   if(!res.ok)throw Error("Could not calculate. Check the word and review history.");
   return res.json();
@@ -221,7 +222,7 @@ async function calculate(explicit){
   }catch{
     if(id!==requestNo)return;
     blank(); $("status").textContent="Forecast unavailable.";
-    $("error").textContent="Check your entry and make sure the local server is running.";
+    $("error").textContent=typeof browserForecast === "function" ? "Check the review history or reload the page to try again." : "Check your entry and make sure the local server is running.";
     $("error").hidden=false;
   }
 }
@@ -445,7 +446,7 @@ function review(item){
         notify(updated.interval===null?"Goal reached. No further reviews scheduled.":"Review logged. Next review in "+duration(updated.interval)+".");
       }
     }catch{
-      $("reviewError").textContent="Could not save this review. Check the local server and try again.";
+      $("reviewError").textContent="Could not save this review. Check your study history and try again.";
       $("miss").disabled=$("hit").disabled=false;
     }
   }

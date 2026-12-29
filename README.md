@@ -56,6 +56,21 @@ The app implements the per-item policy in [Ye, Su & Cao, KDD 2022](https://doi.o
 
 Both notebooks include saved outputs. To rerun them, select the virtual environment in a Jupyter-compatible editor. Only the first notebook requires the local data files.
 
+## Public browser edition
+
+To build a static site, install the runtime requirements above and run
+
+```sh
+python -m memory_lab.static_site
+python -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Open [the static preview](http://127.0.0.1:8080/). Publish only `dist/`. The build copies a fixed list of assets and exports the [Python solver](memory_lab/ssp.py) cost table. The [browser planner](web/browser-planner.js) replays reviews and evaluates possible delays on the device. The public version always uses Starter mode, including for Recall goal. It needs no running Python service or private input files.
+
+Saved words belong to the current browser and site address. They do not move between localhost and the public site. The Netlify `_headers` file blocks outgoing script data connections. Hosting still involves ordinary requests for site assets.
+
+Run the [static build tests](tests/test_static_site.py) with Node.js available to compare the two planners. Rebuild and republish after changes to the solver or website.
+
 ## Development and verification
 
 ```sh
