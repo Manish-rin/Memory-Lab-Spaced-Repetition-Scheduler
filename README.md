@@ -2,17 +2,23 @@
 <h1 align="center">Memory Lab</h1>
 <p align="center">A spaced repetition planner that shows you when to review a word and how it chose the date.</p>
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
+  <strong><a href="https://memorylab-manish.netlify.app/">Open the live planner ↗</a></strong> ·
+  <a href="#quick-start">Run locally</a> ·
+  <a href="#deployment">Deployment</a> ·
   <a href="docs/scheduling.md">Scheduling maths</a> ·
   <a href="docs/data.md">Data preparation</a> ·
   <a href="docs/api.md">API</a>
 </p>
 
-![Memory Lab showing a review in two days and 87% predicted recall for Serendipity, using the optional MaiMemo word list](reports/planner.png)
+[![Memory Lab in Starter mode showing a review in two days and 87% predicted recall for Serendipity](reports/planner.png)](https://memorylab-manish.netlify.app/)
 
-**Try the opening example.** Imagine you learned *Serendipity* yesterday and remembered it today. Memory Lab recommends another review in **two days**. If you skip practice entirely, the model puts your chance of recall at 50% after about **9.7 days**. That second number is an estimate, never a deadline for forgetting.
+**[Try Memory Lab in your browser](https://memorylab-manish.netlify.app/)** with no account, installation or dataset. Choose a difficulty, enter your study history and explore how the next review date changes.
+
+**Opening example.** Imagine you learned *Serendipity* yesterday and remembered it today. Memory Lab recommends another review in **two days**. If you skip practice entirely, the model puts your chance of recall at 50% after about **9.7 days**. That second number is an estimate, never a deadline for forgetting.
 
 ## Quick start
+
+The [live planner](https://memorylab-manish.netlify.app/) calculates forecasts in your browser. Run the local FastAPI edition to work with MaiMemo files or call the [forecast API](docs/api.md).
 
 Use Python 3.11 or newer. The project was tested with Python 3.14. From the repository root on macOS or Linux, run
 
@@ -25,7 +31,7 @@ python -m memory_lab.web
 
 On Windows PowerShell, use `py -m venv .venv` and `.\.venv\Scripts\Activate.ps1` for the first two steps.
 
-Open [the planner](http://127.0.0.1:8765/) and leave the terminal running. Press **Ctrl+C** to stop the server.
+Open [the local planner](http://127.0.0.1:8765/) and leave the terminal running. Press **Ctrl+C** to stop the server.
 
 **Starter mode works without a dataset.** It uses the same scheduler with editable starting ratings. Serendipity starts at 7/10 to reproduce the example. Other words and phrases start at 6/10. The [optional MaiMemo files](docs/data.md) enable word lookup, spelling estimates for unfamiliar English words and fitted forgetting curves.
 
@@ -41,7 +47,7 @@ Open [the planner](http://127.0.0.1:8765/) and leave the terminal running. Press
 | **SSP-MMC** · default in the planner | Expected total practice time to reach a 360-day memory half-life | Compare whole-day options with **See why**. Scheduling stops at the target. |
 | **Recall goal** | A chosen chance of remembering, from 60% to 95% | A higher target brings the next review closer. The interval may be shorter than a day. |
 
-Saved words and review dates live in this browser’s local storage. Clearing site data removes them. The local server calculates forecasts. There are no accounts, automatic reminders or cloud sync.
+Saved words and review dates stay in local storage for the browser and site address you use. The live site and localhost each have their own list. Clearing site data removes that list. There are no automatic reminders or cloud sync.
 
 ## Explore the research
 
@@ -56,20 +62,22 @@ The app implements the per-item policy in [Ye, Su & Cao, KDD 2022](https://doi.o
 
 Both notebooks include saved outputs. To rerun them, select the virtual environment in a Jupyter-compatible editor. Only the first notebook requires the local data files.
 
-## Public browser edition
+## Deployment
 
-To build a static site, install the runtime requirements above and run
+**Production** · [memorylab-manish.netlify.app](https://memorylab-manish.netlify.app/) · Netlify · Manual releases
+
+A GitHub push updates the source code. To update the live site, build and test the static files, then publish **only `dist/`** to Netlify. With the Python environment from [Quick start](#quick-start) active, run
 
 ```sh
 python -m memory_lab.static_site
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-Open [the static preview](http://127.0.0.1:8080/). Publish only `dist/`. The build copies a fixed list of assets and exports the [Python solver](memory_lab/ssp.py) cost table. The [browser planner](web/browser-planner.js) replays reviews and evaluates possible delays on the device. The public version always uses Starter mode, including for Recall goal. It needs no running Python service or private input files.
+Open [the static preview](http://127.0.0.1:8080/) and check that the opening example recommends two days. Press **Ctrl+C** to stop the preview.
 
-Saved words belong to the current browser and site address. They do not move between localhost and the public site. The Netlify `_headers` file blocks outgoing script data connections. Hosting still involves ordinary requests for site assets.
+The build exports the [Python solver’s cost table](memory_lab/ssp.py). The [browser planner](web/browser-planner.js) uses it to compare review days without sending study history to a server. Both scheduling methods use editable Starter mode ratings on the public site. The optional dataset and FastAPI endpoints are available locally.
 
-Run the [static build tests](tests/test_static_site.py) with Node.js available to compare the two planners. Rebuild and republish after changes to the solver or website.
+**[Read the deployment guide](docs/deployment.md)** for the test commands, Netlify draft and production releases, privacy checks and troubleshooting.
 
 ## Development and verification
 
