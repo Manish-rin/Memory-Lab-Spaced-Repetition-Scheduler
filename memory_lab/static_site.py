@@ -1,5 +1,7 @@
 """Build the public, data-free edition using the Python solver's cost table."""
 import json
+import os
+import re
 from pathlib import Path
 from shutil import copyfile
 
@@ -31,6 +33,10 @@ def build(output):
     data = json.dumps(policy, separators=(",", ":"), allow_nan=False)
     (output / "policy.js").write_text("const memoryPolicy = " + data + ";\n", encoding="utf8")
     html = (WEB / "index.html").read_text(encoding="utf8")
+    # Expose only a Git commit ID so a live release can be checked against main.
+    revision = os.environ.get("COMMIT_REF", "")
+    if re.fullmatch(r"[0-9a-f]{40}", revision):
+        html = html.replace("</head>", f'<meta name="git-commit" content="{revision}">\n</head>', 1)
     scripts = '<script defer src="policy.js"></script>\n<script defer src="browser-planner.js"></script>\n'
     anchor = '<script defer src="app.js"></script>'
     if html.count(anchor) != 1:

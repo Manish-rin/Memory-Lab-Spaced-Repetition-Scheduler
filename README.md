@@ -66,7 +66,9 @@ Both notebooks include saved outputs. To rerun them, select the virtual environm
 
 **Production** · [memorylab-manish.netlify.app](https://memorylab-manish.netlify.app/) · Netlify · Production branch `main`
 
-The [Netlify build](netlify.toml) checks JavaScript syntax and runs the test suite before publishing **only `dist/`**. The [deployment guide](docs/deployment.md#continuous-deployment) explains how to link GitHub for automatic releases on pushes to `main`. With the Python environment from [Quick start](#quick-start) active, run
+Each push or merge to `main` triggers a [Netlify build](netlify.toml). Netlify checks JavaScript syntax, runs the test suite and publishes **only `dist/`** after the checks pass. See [deployment history](https://app.netlify.com/projects/memorylab-manish/deploys) or [verify the live commit](docs/deployment.md#continuous-deployment).
+
+To preview the production build locally, activate the Python environment from [Quick start](#quick-start) and run
 
 ```sh
 python -m memory_lab.static_site

@@ -1,10 +1,17 @@
 # Deploy Memory Lab to Netlify
 
-The [live planner](https://memorylab-manish.netlify.app/) runs as a static website. The current Netlify project is **memorylab-manish**. Production is public and preview deployments require team access. The production branch is `main`. Netlify needs a one-time connection to GitHub for push events.
+The [live planner](https://memorylab-manish.netlify.app/) runs as a static website. The Netlify project **memorylab-manish** is connected to this repository through the Netlify GitHub App. Production is public and preview deployments require team access.
 
 ## Continuous deployment
 
-The [build configuration](../netlify.toml) lives at the repository root. Once the site is linked, a push or merge to `main` starts a production build. Netlify installs [test dependencies](../requirements-test.txt), checks JavaScript syntax, runs the Python suite with the browser comparison, then builds `dist/`. A failed check stops the release and leaves the last successful deployment online.
+Every push or merge to `main` starts a production build using [netlify.toml](../netlify.toml). Netlify installs [test dependencies](../requirements-test.txt), checks JavaScript syntax, runs the Python suite with the browser comparison, then builds `dist/`. A failed check stops the release and leaves the last successful deployment online.
+
+To verify the release without a Netlify login, compare the two commit IDs below after the build finishes. Netlify supplies [`COMMIT_REF`](https://docs.netlify.com/build/configure-builds/environment-variables/) to the builder, which includes the commit ID in the public HTML. Local builds without that variable omit the tag.
+
+```sh
+git ls-remote https://github.com/Manish-rin/Memory-Lab-Spaced-Repetition-Scheduler.git refs/heads/main
+curl -fsSL https://memorylab-manish.netlify.app/ | grep 'name="git-commit"'
+```
 
 To connect or repair the existing site, open [Continuous deployment](https://app.netlify.com/projects/memorylab-manish/configuration/deploys) and check **Repository**. If disconnected, choose **Link repository**, select GitHub and grant the Netlify GitHub App access to `Manish-rin/Memory-Lab-Spaced-Repetition-Scheduler`. Use the existing project to preserve its URL.
 

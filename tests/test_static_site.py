@@ -21,6 +21,17 @@ def test_static_build(tmp_path):
         build(tmp_path)
 
 
+def test_public_revision(tmp_path, monkeypatch):
+    revision = "abcd1234" * 5
+    monkeypatch.setenv("COMMIT_REF", revision)
+    build(tmp_path)
+    index = tmp_path / "index.html"
+    assert f'<meta name="git-commit" content="{revision}">' in index.read_text(encoding="utf8")
+    monkeypatch.setenv("COMMIT_REF", "not-a-commit")
+    build(tmp_path)
+    assert 'name="git-commit"' not in index.read_text(encoding="utf8")
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="Browser parity test needs Node.js")
 def test_static_matches_starter(tmp_path, monkeypatch):
     build(tmp_path)
