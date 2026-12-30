@@ -1,0 +1,15 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "dist"
+  command = """
+    set -e
+    python -m pip install -r requirements-test.txt
+    for script in web/*.js; do node --check "$script"; done
+    python -m pytest -q -rs
+    python -m memory_lab.static_site
+  """
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
+  NODE_VERSION = "22"

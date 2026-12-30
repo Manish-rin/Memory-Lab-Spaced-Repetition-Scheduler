@@ -1,6 +1,23 @@
 # Deploy Memory Lab to Netlify
 
-The [live planner](https://memorylab-manish.netlify.app/) runs as a static website. The current Netlify project is **memorylab-manish**. Production is public and preview deployments require team access. Releases are manual. Pushing to GitHub alone leaves the live site unchanged.
+The [live planner](https://memorylab-manish.netlify.app/) runs as a static website. The current Netlify project is **memorylab-manish**. Production is public and preview deployments require team access. The production branch is `main`. Netlify needs a one-time connection to GitHub for push events.
+
+## Continuous deployment
+
+The [build configuration](../netlify.toml) lives at the repository root. Once the site is linked, a push or merge to `main` starts a production build. Netlify installs [test dependencies](../requirements-test.txt), checks JavaScript syntax, runs the Python suite with the browser comparison, then builds `dist/`. A failed check stops the release and leaves the last successful deployment online.
+
+To connect or repair the existing site, open [Continuous deployment](https://app.netlify.com/projects/memorylab-manish/configuration/deploys) and check **Repository**. If disconnected, choose **Link repository**, select GitHub and grant the Netlify GitHub App access to `Manish-rin/Memory-Lab-Spaced-Repetition-Scheduler`. Use the existing project to preserve its URL.
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Base directory | Repository root (leave blank) |
+| Build command | Read from `netlify.toml` |
+| Publish directory | `dist` |
+| Build runtimes | Python 3.12 and Node.js 22 |
+| Builds and automatic publishing | Enabled |
+
+After a push, open [Netlify deploys](https://app.netlify.com/projects/memorylab-manish/deploys), match the production build to the GitHub commit and wait for it to publish. Verify the live URL in a signed-out browser. See [Netlify’s repository linking guide](https://docs.netlify.com/build/git-workflows/repo-permissions-linking/) if GitHub does not show the repository.
 
 ## 1. Build from the repository root
 
@@ -30,9 +47,9 @@ The [build script](../memory_lab/static_site.py) copies a fixed list of assets a
 
 Both public scheduling modes use Starter ratings. The live site needs no API keys, database, Python server or raw review files. Its content security policy sets `connect-src 'none'` to block script data connections. The browser still requests site assets from Netlify.
 
-## 3. Publish a draft, then production
+## 3. Optional manual deployment
 
-Use a Netlify account with deployment access. The examples use pnpm to run a pinned CLI without a global install. Sign in using the [CLI login flow](https://cli.netlify.com/commands/login/) and confirm the destination before publishing. If you maintain a fork, substitute your own Netlify project name.
+Use these commands to preview a local build or publish manually during a Git connection outage. The next successful automatic production build replaces a manual release. Use a Netlify account with deployment access. The examples use pnpm to run a pinned CLI without a global install. Sign in using the [CLI login flow](https://cli.netlify.com/commands/login/) and confirm the destination before publishing. If you maintain a fork, substitute your own Netlify project name.
 
 ```sh
 pnpm --package=netlify-cli@27.33.0 dlx netlify login
@@ -50,7 +67,7 @@ The [Netlify deploy command](https://cli.netlify.com/commands/deploy/) creates a
 
 ## 4. Verify the release
 
-1. Open the draft with team access, then check [production](https://memorylab-manish.netlify.app/) in a signed-out browser after publication. Production should open directly to the planner.
+1. For a manual draft, open the preview with team access. Check [production](https://memorylab-manish.netlify.app/) in a signed-out browser after publication. Production should open directly to the planner.
 2. With **Serendipity**, **Learning**, difficulty **7/10** and **SSP-MMC**, expect a review in **2 days** with about **87%** recall. Open **See why** and compare another day.
 3. Switch to **Recall goal**, enter a new phrase and change its difficulty. Save it, reload, and log a review from **My words**. Repeat at phone width.
 4. In the browser’s Network panel, confirm `policy.js` loads, the page response includes `connect-src 'none'` and changing a word sends no request to `/api/forecast`. Remove test words when finished.
@@ -63,4 +80,5 @@ The [Netlify deploy command](https://cli.netlify.com/commands/deploy/) creates a
 | A forecast fails or requests `/api/forecast` | Rebuild from the project root and publish `dist/`. Verify that `policy.js` and `browser-planner.js` load before `app.js`. |
 | Production asks for a login | Verify the address and check that the Netlify team-login rule covers only non-production deployments. |
 | A saved word seems missing | Return to the same site address, browser and profile. Draft, production and localhost each have separate storage. |
+| No build appears after a push | Check the linked repository, production branch, build status and automatic publishing. Confirm that the commit reached GitHub and does not include a skip marker. |
 | A release fails | Review the deploy log, fix the error, rebuild and test a fresh draft. Check the current production URL before retrying. |

@@ -64,9 +64,9 @@ Both notebooks include saved outputs. To rerun them, select the virtual environm
 
 ## Deployment
 
-**Production** · [memorylab-manish.netlify.app](https://memorylab-manish.netlify.app/) · Netlify · Manual releases
+**Production** · [memorylab-manish.netlify.app](https://memorylab-manish.netlify.app/) · Netlify · Production branch `main`
 
-A GitHub push updates the source code. To update the live site, build and test the static files, then publish **only `dist/`** to Netlify. With the Python environment from [Quick start](#quick-start) active, run
+The [Netlify build](netlify.toml) checks JavaScript syntax and runs the test suite before publishing **only `dist/`**. The [deployment guide](docs/deployment.md#continuous-deployment) explains how to link GitHub for automatic releases on pushes to `main`. With the Python environment from [Quick start](#quick-start) active, run
 
 ```sh
 python -m memory_lab.static_site
@@ -77,7 +77,7 @@ Open [the static preview](http://127.0.0.1:8080/) and check that the opening exa
 
 The build exports the [Python solver’s cost table](memory_lab/ssp.py). The [browser planner](web/browser-planner.js) uses it to compare review days without sending study history to a server. Both scheduling methods use editable Starter mode ratings on the public site. The optional dataset and FastAPI endpoints are available locally.
 
-**[Read the deployment guide](docs/deployment.md)** for the test commands, Netlify draft and production releases, privacy checks and troubleshooting.
+**[Read the deployment guide](docs/deployment.md)** for build settings, release verification, manual previews and troubleshooting.
 
 ## Development and verification
 
