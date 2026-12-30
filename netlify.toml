@@ -7,6 +7,11 @@
     python -m pip install -r requirements-test.txt
     for script in web/*.js; do node --check "$script"; done
     python -m pytest -q -rs
+    # Netlify can restore a previous dist/ containing generated netlify.toml.
+    # Start clean on hosted builds without relaxing the public file allowlist.
+    if [ -n "$DEPLOY_ID" ] && [ -d dist ]; then
+      mv dist "$(mktemp -d)/previous-dist"
+    fi
     python -m memory_lab.static_site
   """
 
