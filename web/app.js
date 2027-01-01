@@ -63,15 +63,23 @@ $("modal").onclick=e=>{if(e.target===$("modal")){
   const b=$("modal").getBoundingClientRect();
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$("modal").close();
 }};
+$("aboutData").onclick=()=>{
+  const stats=active?.stats ?? (typeof memoryPolicy !== "undefined" ? memoryPolicy.sample.stats : null);
+  const numbers=stats?.pooled_reviews ? `<p>We grouped <b>${fmt(stats.pooled_reviews)} reviews</b> from a sample of MaiMemo study logs. The planner has ${fmt(stats.word_count)} word ratings and ${fmt(stats.group_count)} fitted curves with at least 30 reviews each.</p>` : "";
+  modal("About the data",`${numbers}
+    <h3>How ratings work</h3><p>For a listed word, the starting difficulty reflects how often learners remembered it the next day. For unfamiliar English words, we look at letter patterns. When there’s too little evidence, we suggest 6 out of 10. You can edit any rating.</p>
+    <h3>What the two methods use</h3><p>SSP-MMC uses that rating and your answers to predict how much practice you’ll need. Recall goal uses the fitted half-life of a matching group when available. Both give estimates for similar learners. Your experience may differ.</p>
+    <p>Adapted ratings and group estimates from <a href="https://huggingface.co/datasets/Maimemo/student-memory-logs" target="_blank" rel="noreferrer">MaiMemo Student Memory Logs</a>, Ye, Su &amp; Cao (2022). For noncommercial use under <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noreferrer">CC BY-NC 4.0</a>.</p>`);
+};
 $("help").onclick=()=>modal("How it works",`
-<h3>1. Choose something to remember</h3><p>Enter a word or short phrase. ${typeof browserForecast === "function" ? "This public planner uses an editable starting rating and calculates your schedule entirely in the browser. Your words and review history stay on this device." : "Starter mode uses a suggested rating you can edit. With the MaiMemo word list installed, we use next-day recall rates or estimate difficulty from spelling."} Click the rating to adjust it.</p>
+<h3>1. Choose something to remember</h3><p>Enter a word or short phrase. We look up its MaiMemo difficulty where available. For an unfamiliar word we may estimate it from spelling or suggest a default.${typeof browserForecast === "function" ? " Your forecast is calculated on this device." : ""} Click the rating to adjust it.</p>
 <h3>2. Tell us how you studied</h3><p>New means you just learned it. Learning assumes you remembered it once after a day. Familiar assumes a second success three days later. Use Edit history to enter your own results instead.</p>
 <h3>3. Choose how to plan</h3><p>SSP-MMC compares possible review days and estimates your total time spent practising until your memory reaches a 360-day half-life. Recall goal lets you pick a percentage instead. An 80% goal means about an 8 in 10 chance of remembering at review time.</p>
 <h3>4. Come back to practise</h3><p>Calculate and save the word. In My words, test yourself and log whether you remembered. Your next review will adjust. Saved words stay in this browser. There are no automatic notifications.</p>
 <p>Open “How was this calculated?” for the numbers behind your estimate. All dates use your device’s time zone.</p>`);
 $("goalHelp").onclick=e=>{e.preventDefault();modal("Recall goal","<p>At 80%, the model expects about 8 successful recalls in 10 similar attempts. Increase the goal to review sooner, or lower it to space reviews farther apart.</p>")};
 $("halfHelp").onclick=()=>modal("What does 50% recall mean?","<p>Imagine flipping a fair coin. Remembering and forgetting are equally likely at this point. This is called the memory half-life.</p><p>It’s an estimate for similar learners, not a deadline when your memory disappears.</p>");
-$("curveHelp").onclick=()=>modal("Reading the curve","<p>Start on the left when you last studied. Moving right shows how the estimated chance of remembering falls over time if you don’t practise.</p><p>The purple dot shows the predicted chance of remembering on the selected review day. Completed words have no next review. The orange dot marks a 50% chance. Move along the curve to see an estimate for any point.</p>");
+$("curveHelp").onclick=()=>modal("Reading the curve","<p>Start on the left when you last studied. Moving right shows how the estimated chance of remembering falls over time if you don’t practise.</p><p>The blue dot shows the predicted chance of remembering on the selected review day. Completed words have no next review. The teal dot marks a 50% chance. Move along the curve to see an estimate for any point.</p>");
 function updateLevels(){
   document.querySelectorAll("[data-level]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.level===level));
   $("historyNote").textContent=({new:"Just learned, with no reviews yet.",learning:"Remembered once after 1 day.",familiar:"Remembered after 1 day, then 3 days."})[level] ||
@@ -90,7 +98,7 @@ $("methodHelp").onclick=()=>modal("Which schedule fits you?",`
   <h3>SSP-MMC · Minimize practice time</h3>
   <p>For long-term study, the planner weighs the time spent reviewing against the chance of forgetting. It uses the paper’s memory model and stops scheduling when the estimated half-life reaches 360 days.</p>
   <h3>Recall goal · Pick a percentage</h3>
-  <p>Use this if you want a specific chance of remembering. This is the original planner. It uses the sample’s fitted curves when available, so its half-life estimate can differ too.</p>
+  <p>Use this if you want a specific chance of remembering. This option fits a curve to MaiMemo reviews with a matching difficulty and study history. Gaps without a close match use the paper’s memory model.</p>
   <p>Your saved words keep their own method. Open a plan, change the method and choose Update word to switch it.</p>`);
 $("why").onclick=()=>{
   $("explanation").open=true;
@@ -147,6 +155,7 @@ $("difficulty").onclick=()=>{
    spelling:"We estimated this unfamiliar word from letter pairs and triples in the word list. Spelling gives only a rough clue.",
    default:"We don’t have enough spelling evidence for this entry. We start at 6 out of 10. Choose a rating that fits you."};
   modal("Word difficulty",`<p>${reason[a.source]}</p>
+    ${a.source==="dataset" ? `<p>MaiMemo rating · <b>${a.suggested}/10</b></p>` : ""}
     <p>1 is very easy and 10 is very hard.</p><div class="pair"><label for="rating">Difficulty</label>
     <select id="rating"><option value="">Automatic (${a.suggested}/10)</option>${Array.from({length:10},(_,i)=>'<option>'+(i+1)+'</option>').join("")}</select></div>
     <button id="applyRating" class="primary">Apply rating</button>`);
@@ -243,16 +252,21 @@ function render(){
   $("resultWord").textContent=a.word;
   const isKnown=a.source==="dataset";
   $("match").className=isKnown?"known":"guess";
-  $("match").innerHTML=icon(isKnown?"done":"info")+({starter:"Starter mode",dataset:"Found in dataset",spelling:"Spelling estimate",default:"Default estimate"})[a.source];
-  $("dataMode").textContent=a.source==="starter"?"Starter mode · editable difficulty":"MaiMemo word list";
+  $("match").innerHTML=icon(isKnown?"done":"info")+({starter:"Starter mode",dataset:"MaiMemo match",spelling:"Spelling estimate",default:"Default estimate"})[a.source];
+  $("dataMode").textContent=a.stats?.pooled_reviews
+    ? "MaiMemo · "+fmt(a.stats.pooled_reviews)+" reviews"
+    : a.source==="starter"?"Starter mode":"MaiMemo word list";
   $("difficulty").hidden=false;
   $("difficulty").innerHTML=(a.override?"Your rating ":"Difficulty ")+a.band+"/10"+icon("edit");
   updateTimes(a);
-  $("decision").hidden=a.method!=="ssp";
+  $("decision").hidden=false;
   if(a.method==="ssp"){
     $("decisionText").textContent=a.interval===null?
       "Your estimated half-life has reached the 360-day target.":
-      "SSP-MMC · "+Math.round(a.candidates[a.interval-1].p*100)+"% recall at review · "+a.seconds.toFixed(1)+" s of expected practice left";
+      Math.round(a.candidates[a.interval-1].p*100)+"% recall at review · "+a.seconds.toFixed(1)+" s of expected practice left";
+  }else{
+    $("decisionText").textContent=a.goal+"% recall goal · "+(a.fit ?
+      (a.steps?"Based on a prior group of ":"Based on ")+fmt(a.fit.count)+" reviews" : "Model estimate");
   }
   const messages=[];
   if(!isKnown&&!a.override)messages.push({
@@ -315,7 +329,7 @@ function draw(){
   const x=t=>L+(R-L)*t/max,y=p=>B-(B-T)*p,p=t=>2**(-t/active.half);
   const label=(t)=>max<2?Math.round(t*24)+"h":Number(t.toFixed(1))+"d";
   let svg=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">
-    <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--curve)" stop-opacity=".22"/><stop offset="1" stop-color="var(--curve)" stop-opacity=".015"/></linearGradient></defs>`;
+    <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--curve)" stop-opacity=".19"/><stop offset="1" stop-color="var(--curve)" stop-opacity=".015"/></linearGradient></defs>`;
   for(let q of [1,.75,.5,.25,0]){
     svg+=`<path d="M${L} ${y(q)}H${R}" stroke="var(--edge)" stroke-dasharray="${q?'4 4':'none'}"/><text x="${L-10}" y="${y(q)+4}" text-anchor="end">${q*100}%</text>`;
   }
@@ -326,18 +340,18 @@ function draw(){
     svg+=`<text x="${x(t)}" y="${B+22}" text-anchor="${i===ticks?'end':'middle'}">${i?label(t):'0'}</text>`;
   }
   const line=Array.from({length:241},(_,i)=>`${i?'L':'M'}${x(max*i/240)} ${y(p(max*i/240))}`).join("");
-  svg+=`<path d="${line}V${B}H${L}Z" fill="url(#shade)"/><path d="${line}" fill="none" stroke="var(--curve)" stroke-width="3" stroke-linecap="round"/>`;
+  svg+=`<path d="${line}V${B}H${L}Z" fill="url(#shade)"/><path d="${line}" fill="none" stroke="var(--curve)" stroke-width="3.25" stroke-linecap="round"/>`;
   const recall=active.interval===null?null:Math.round(p(active.interval)*100);
   const near=active.interval!==null&&Math.abs(x(active.half)-x(active.interval))<98;
-  for(let [t,clr,text,isReview] of [[active.interval,"#6b4bdf","Review · "+recall+"%",true],[active.half,"#c76b24","50% recall",false]]){
+  for(let [t,clr,text,isReview] of [[active.interval,"#1963e6","Review · "+recall+"%",true],[active.half,"#008274","50% recall",false]]){
     if(t===null||t>max)continue;
-    const X=x(t),Y=y(p(t)), width=w<380?78:92;
+    const X=x(t),Y=y(p(t)), width=w<380?86:100;
     const left=Math.min(R-width,Math.max(L,X-width/2+(isReview?11:6)));
     const below=near && (recall>=50?!isReview:isReview);
     const top=below?Y+13:Math.max(-6,Y-39);
     svg+=`<path d="M${X} ${Y}V${B}" stroke="${clr}" stroke-dasharray="4 4" stroke-width="1.6" opacity=".7"/>
       <circle cx="${X}" cy="${Y}" r="9" fill="${clr}" opacity=".16"/><circle cx="${X}" cy="${Y}" r="5.8" fill="${clr}" stroke="var(--paper)" stroke-width="2.5"/>
-      <rect x="${left}" y="${top}" width="${width}" height="24" rx="7" fill="${clr}"/>
+      <rect x="${left}" y="${top}" width="${width}" height="24" rx="12" fill="${clr}"/>
       <text class="marker" x="${left+width/2}" y="${top+16}" text-anchor="middle">${text}</text>`;
   }
   if(chartHover!==null){
@@ -456,7 +470,7 @@ function route(){
   const list=location.hash==="#words";
   $("planner").hidden=list;$("words").hidden=!list;
   $("pageTitle").textContent=list?"My words":"Review planner";
-  $("intro").textContent=list?"Your saved words, ordered by the next review time.":"Find the best time to revisit a word before it slips away.";
+  $("intro").textContent=list?"Your saved words, ordered by the next review time.":"See how long a word might stick and when to review it.";
   document.title=$("pageTitle").textContent+" · Memory Lab";
   document.querySelectorAll("nav a").forEach(a=>{
     if(a.hash===(list?"#words":"#planner"))a.setAttribute("aria-current","page");

@@ -1,11 +1,11 @@
-"""Build the public, data-free edition using the Python solver's cost table."""
+"""Build the public edition using the Python solver's cost table."""
 import json
 import os
 import re
 from pathlib import Path
 from shutil import copyfile
 
-from memory_lab import ssp
+from memory_lab import snapshot, ssp
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 ASSETS = (
@@ -27,7 +27,7 @@ def build(output):
         target = output / asset
         target.parent.mkdir(exist_ok=True)
         copyfile(WEB / asset, target)
-    policy = dict(grid=ssp.GRID.tolist(), cost=ssp.policy().cost.tolist(),
+    policy = dict(sample=snapshot.read(), grid=ssp.GRID.tolist(), cost=ssp.policy().cost.tolist(),
                   target=ssp.TARGET, base=ssp.BASE, minRecall=ssp.MIN_RECALL,
                   costs=[ssp.RECALL_COST, ssp.FORGET_COST], increment=ssp.LAPSE_INCREMENT)
     data = json.dumps(policy, separators=(",", ":"), allow_nan=False)

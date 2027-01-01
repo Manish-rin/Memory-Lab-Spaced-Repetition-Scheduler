@@ -38,13 +38,13 @@ python -m memory_lab.static_site
 python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-The [browser comparison test](../tests/test_static_site.py) covers 132 cases across both scheduling methods. If it skips, make sure `node` is on your path. Tests specific to the original MaiMemo sample may skip on a clean clone.
+The [browser comparison test](../tests/test_static_site.py) covers 180 cases across both scheduling methods. If it skips, make sure `node` is on your path. Tests specific to the original MaiMemo sample may skip on a clean clone.
 
 Open [localhost on port 8080](http://127.0.0.1:8080/), run the checks below and stop the preview with **Ctrl+C**. Python’s file server serves the files locally. Netlify applies the generated `_headers` rules after deployment.
 
 ## 2. Check the release contents
 
-The [build script](../memory_lab/static_site.py) copies a fixed list of assets and writes the SSP-MMC cost table to `dist/policy.js`. The [browser planner](../web/browser-planner.js) replays each visitor’s reviews and evaluates candidate days on their device.
+The [build script](../memory_lab/static_site.py) copies a fixed list of assets and writes the [reviewed model snapshot](data.md#the-model-in-the-planner) and SSP-MMC cost table to `dist/policy.js`. The [browser planner](../web/browser-planner.js) replays each visitor’s reviews and evaluates candidate days on their device.
 
 | Path | Purpose |
 | --- | --- |
@@ -52,7 +52,7 @@ The [build script](../memory_lab/static_site.py) copies a fixed list of assets a
 | `web/` | Source assets shared with FastAPI. Serving this folder directly omits the generated policy and browser entry point. |
 | `data/`, `.venv/`, `.netlify/` | Local data, Python environment and Netlify project state. Keep these out of the release and Git. |
 
-Both public scheduling modes use Starter ratings. The live site needs no API keys, database, Python server or raw review files. Its content security policy sets `connect-src 'none'` to block script data connections. The browser still requests site assets from Netlify.
+Both modes use editable MaiMemo ratings and the same spelling model. The build uses the committed snapshot even if other local tables exist. Follow the [model refresh steps](data.md#refresh-the-public-model) to update it. The live site needs no API keys, database, Python server or raw review files. Its content security policy sets `connect-src 'none'` to block script data connections. The browser still requests site assets from Netlify.
 
 ## 3. Optional manual deployment
 
@@ -76,7 +76,7 @@ The [Netlify deploy command](https://cli.netlify.com/commands/deploy/) creates a
 
 1. For a manual draft, open the preview with team access. Check [production](https://memorylab-manish.netlify.app/) in a signed-out browser after publication. Production should open directly to the planner.
 2. With **Serendipity**, **Learning**, difficulty **7/10** and **SSP-MMC**, expect a review in **2 days** with about **87%** recall. Open **See why** and compare another day.
-3. Switch to **Recall goal**, enter a new phrase and change its difficulty. Save it, reload, and log a review from **My words**. Repeat at phone width.
+3. Switch to **Recall goal** and confirm that the calculation shows 11,616 reviews and a 9.85-day fitted half-life. Enter a new phrase and change its difficulty. Save it, reload, and log a review from **My words**. Repeat at phone width.
 4. In the browser’s Network panel, confirm `policy.js` loads, the page response includes `connect-src 'none'` and changing a word sends no request to `/api/forecast`. Remove test words when finished.
 
 ## Troubleshooting

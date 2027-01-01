@@ -1,4 +1,4 @@
-"""Compare the actual browser build with the data-free Python API."""
+"""Compare the actual browser build with the Python API."""
 import json
 import shutil
 import subprocess
@@ -33,7 +33,7 @@ def test_public_revision(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="Browser parity test needs Node.js")
-def test_static_matches_starter(tmp_path, monkeypatch):
+def test_static_matches_sample(tmp_path, monkeypatch):
     build(tmp_path)
     monkeypatch.setattr(forecast, "DIFFICULTY", tmp_path / "missing.tsv")
     planner = forecast.Planner()
@@ -44,9 +44,12 @@ def test_static_matches_starter(tmp_path, monkeypatch):
         [(1, False)] * 10 + [(4.25, True)], [(i, True) for i in (1, 3, 7, 20)],
     ]
     for method in ("ssp", "threshold"):
-        for band in [None, *range(1, 11)]:
+        for band in [None, *range(1, 11), "apple", "acquiesce", "prelearningness", "world"]:
+            word_override = band if isinstance(band, str) else None
+            if word_override:
+                band = None
             for history in histories:
-                word = "Serendipity" if history else "नया शब्द"
+                word = word_override or ("Serendipity" if history else "नया शब्द")
                 cases.append(dict(word=word, override=band, method=method, goal=83,
                                   history=[dict(days=t, recalled=r) for t, r in history]))
                 expected.append(planner.forecast(word, history, 83, band, method))
@@ -65,7 +68,10 @@ def test_static_matches_starter(tmp_path, monkeypatch):
         assert got["half"] == pytest.approx(want["half"])
         for key in ("band", "method", "source", "capped"):
             assert got[key] == want[key]
+        assert got.get("comparison") == want.get("comparison")
         if want["method"] == "threshold":
+            assert got["fit"] == want["fit"]
+            assert got["steps"] == want["steps"]
             assert got["interval"] == pytest.approx(want["interval"])
             continue
         assert got["difficulty"] == want["difficulty"]
@@ -74,3 +80,40 @@ def test_static_matches_starter(tmp_path, monkeypatch):
         for key in ("p", "seconds"):
             assert [c[key] for c in got["candidates"]] == pytest.approx(
                 [c[key] for c in want["candidates"]])
+
+
+def test_snapshot_support_and_clean_checkout(monkeypatch, tmp_path):
+    monkeypatch.setattr(forecast, "DIFFICULTY", tmp_path / "missing")
+    planner = forecast.Planner()
+    assert planner.stats == {"word_count": 17079, "group_count": 2185, "pooled_reviews": 1058828}
+    assert len(planner.words) == planner.stats["word_count"]
+    assert len(planner.curves) == planner.stats["group_count"]
+    assert planner.lookup("  APPLE ") == (1, "dataset")
+    assert planner.lookup("acquiesce") == (10, "dataset")
+    assert planner.lookup("prelearningness") == (3, "spelling")
+    assert planner.lookup("नया शब्द") == (6, "default")
+    for fit in planner.curves.values():
+        assert fit["count"] >= 30
+        assert sum(n for _, n, _ in fit["points"]) == fit["count"]
+    history = [(1, True)]
+    ssp = planner.forecast("Serendipity", history, 80, method="ssp")
+    threshold = planner.forecast("Serendipity", history, 80, method="threshold")
+    assert ssp["comparison"] == threshold["fit"]
+    assert ssp["comparison"]["count"] == 11616
+    assert ssp["interval"] == 2 and threshold["half"] == 9.8543
+
+
+@pytest.mark.skipif(not forecast.LOGS.is_file(), reason="Needs the local sample for comparison")
+def test_snapshot_matches_local_sample(tmp_path):
+    planner = forecast.Planner()
+    if planner.stats.get("input_reviews") != 1_081_771:
+        pytest.skip("Different local dataset")
+    from memory_lab import snapshot
+    import gzip
+
+    path = tmp_path / "check.gz"
+    snapshot.export(planner, path)
+    rebuilt = json.loads(gzip.decompress(path.read_bytes()))
+    released = snapshot.read()
+    assert rebuilt.pop("weights") == pytest.approx(released.pop("weights"), abs=1e-6)
+    assert rebuilt == released

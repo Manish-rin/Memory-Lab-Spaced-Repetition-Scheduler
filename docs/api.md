@@ -43,8 +43,8 @@ Invalid inputs such as a blank word or zero-day review return HTTP 422 with a `d
 
 ## Read the result
 
-- Both methods return `half` and `interval` in days. The original suggestion is `suggested`. Its `source` can be `dataset`, `spelling`, `default` or `starter`. The actual starting difficulty after an override is `band`.
-- **SSP-MMC** returns the current `difficulty`, a `trace` of past states, and all candidate waits. Each candidate includes the delay in `day`, the probability of recall in `p`, total expected `seconds` and both outcome branches. The winning interval is a whole number of days. Once the target is reached, `interval` is null, `seconds` is zero and `candidates` is empty.
+- Both methods return `half` and `interval` in days. The original suggestion is `suggested`. Its `source` can be `dataset`, `spelling`, `default` or `starter`. The actual starting difficulty after an override is `band`. A clean checkout uses the [MaiMemo snapshot](data.md#the-model-in-the-planner). Only a missing snapshot and missing local word list trigger `starter`. The `stats` field reports available data counts.
+- **SSP-MMC** returns the current `difficulty`, a `trace` of past states, and all candidate waits. Each candidate includes the delay in `day`, the probability of recall in `p`, total expected `seconds` and both outcome branches. The optional `comparison` is the fitted group for the full matching history, or null. It has the same structure as `fit` below and does not change the policy. The winning interval is a whole number of days. Once the target is reached, `interval` is null, `seconds` is zero and `candidates` is empty.
 - **Recall goal** can return a fractional interval. The `fit` object contains the last supported group’s half-life, review count and points. Each point lists delay, count and recall rate. When no starting group is available, `fit` is null and the memory model supplies the half-life. A `capped` value of true identifies a safeguard applied after a lapse.
 
 See the [worked calculation](scheduling.md) and [input models](../memory_lab/web.py) for implementation details.

@@ -20,7 +20,7 @@
 <main class="shell">
 <div class="hero">
 <div><h1 id="pageTitle">Review planner</h1>
-<p id="intro">Find the best time to revisit a word before it slips away.</p></div>
+<p id="intro">See how long a word might stick and when to review it.</p></div>
 <img src="book.svg" alt="">
 </div>
 <section id="planner">
@@ -29,7 +29,7 @@
 <h2><i data-icon="sliders"></i>Study details</h2>
 <div class="field">
 <label for="word">Word or phrase</label>
-<div class="input"><i data-icon="book"></i><input id="word" placeholder="Type any word or phrase" required maxlength="100" autocomplete="off" value="Serendipity"><button type="button" id="clear" aria-label="Clear word"><i data-icon="x"></i></button></div>
+<div class="input"><i data-icon="search"></i><input id="word" spellcheck="false" placeholder="Type any word or phrase" required maxlength="100" autocomplete="off" value="Serendipity"><button type="button" id="clear" aria-label="Clear word"><i data-icon="x"></i></button></div>
 <div class="source"><span id="match" aria-live="polite"></span><button type="button" id="difficulty" hidden></button></div>
 </div>
 <div class="field">
@@ -51,7 +51,7 @@
 <button type="button" data-method="ssp" aria-pressed="true">SSP-MMC</button>
 <button type="button" data-method="threshold" aria-pressed="false">Recall goal</button>
 </div>
-<p id="methodNote" class="small">Minimize total review time for lasting recall.</p>
+<p id="methodNote" class="small">Choose the day with the least expected practice time.</p>
 <div id="targetControls" hidden>
 <div class="pair"><label for="goal">Recall goal <button type="button" aria-label="About recall goals" class="info" id="goalHelp"><i data-icon="info"></i></button></label><output id="goalLabel" for="goal">80%</output></div>
 <input type="range" min="60" max="95" step="1" value="80" id="goal">
@@ -59,7 +59,7 @@
 </div>
 </div>
 <p id="error" role="alert" hidden></p>
-<button type="submit" class="primary" id="calculate"><i data-icon="spark"></i>Calculate schedule</button>
+<button type="submit" class="primary" id="calculate">Calculate schedule<i data-icon="arrow"></i></button>
 </form>
 <section class="card forecast" aria-label="Memory forecast" id="result">
 <div class="pair resultHead">
@@ -87,11 +87,11 @@
 <section id="words" hidden>
 <div class="card"><div class="pair"><h2>Review list</h2><button id="add" class="outline"><i data-icon="plus"></i>Add word</button></div><div id="list"></div></div>
 </section>
-<footer><span><i data-icon="database"></i><span id="dataMode">Memory Lab</span></span>
-<span>Saved words stay in this browser.</span>
-<a href="https://github.com/Manish-rin/Memory-Lab-Spaced-Repetition-Scheduler" target="_blank" rel="noreferrer">Project on GitHub <i data-icon="chevron"></i></a></footer>
+<footer><button id="aboutData" type="button"><i data-icon="database"></i><span id="dataMode">About the data</span><i data-icon="info"></i></button>
+<span><i data-icon="lock"></i>Saved in this browser</span>
+<a href="https://github.com/Manish-rin/Memory-Lab-Spaced-Repetition-Scheduler" target="_blank" rel="noreferrer"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></footer>
 </main>
-<dialog id="modal"><div class="pair"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><i data-icon="x"></i></button></div><div id="body"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="pair"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><i data-icon="x"></i></button></div><div id="body"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body>
 </html>

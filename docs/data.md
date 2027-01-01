@@ -6,6 +6,16 @@ How long until a learner has a 50% chance of recalling a word? This project esti
 
 ![Observed recall through day three with the fitted 5.78-day and trial 3-day half-lives. Shading shows extrapolation.](../reports/first_review.png)
 
+## The model in the planner
+
+[Memory Lab](https://memorylab-manish.netlify.app/) and the default local API use [a compressed snapshot](../memory_lab/maimemo.json.gz). Its source is [MaiMemo Student Memory Logs](https://huggingface.co/datasets/Maimemo/student-memory-logs), Ye, Su & Cao (2022), adapted for noncommercial use under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The snapshot contains the following derived data.
+
+- The published difficulty table gives 17,079 distinct spellings after normalization of 17,080 rows. Lookup prefers exact spelling and then tries a case-insensitive match.
+- A ridge regression on letter pairs and triples estimates the starting difficulty of unlisted English words. At least half the distinct fragments must be recognized. Otherwise the editable fallback is 6/10.
+- Of the 17,305 fitted curves, 2,185 have at least 30 usable reviews. Each entry stores the starting difficulty, ordered review gaps and outcomes, fitted half-life, total count and grouped rates by delay. The export omits individual events and learner identifiers.
+
+For example, **Serendipity** has difficulty 7. With one successful review after a day, the key is `7|0,1|0,1`. Its 11,616 observations give a 9.8543-day half-life using the weighted fit below. That group includes other words with the same difficulty and review history. Recall goal uses the fit, while SSP-MMC shows it alongside the paper’s prediction. The paper’s transition coefficients remain unchanged.
+
 ## Set up the optional inputs
 
 Start in the repository root with the [Python environment activated](../README.md#quick-start). The planner and the SSP-MMC notebook work without downloads. To rerun the first notebook or fit your own curves, obtain authorized data under [MaiMemo’s access terms](https://huggingface.co/datasets/Maimemo/student-memory-logs). The sample used for the saved notebook outputs is local to the author. Other samples will produce different counts and estimates.
@@ -31,6 +41,18 @@ python -m pytest -q
 ```
 
 Restart the website after changing inputs. It rebuilds missing or stale tables when both sources are present. With the word list and the processed tables, it can also run without keeping the raw event log in place. Keep the tables together with their corresponding word list. Git ignores the entire `data/` directory.
+
+### Refresh the public model
+
+The local API prioritizes a local word table when present. A static build always reads the committed snapshot. To deliberately replace that snapshot after preprocessing authorized data, run the following from the repository root.
+
+```sh
+python -m memory_lab.snapshot
+python -m pytest -q
+python -m memory_lab.static_site
+```
+
+[The exporter](../memory_lab/snapshot.py) checks the ten starting groups and review totals. Inspect the counts, attribution and exported fields before committing. The release tests pin this sample’s counts and example values. Recheck those values and update the tests and documentation for a different sample. Never commit the raw inputs or intermediate tables.
 
 ## What happens to each review
 

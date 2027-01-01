@@ -1,36 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 132" fill="none">
-<defs>
-  <linearGradient id="left" x2="1" y2="0.4"><stop stop-color="#fff"/><stop offset=".73" stop-color="#faf9ff"/><stop offset="1" stop-color="#ded7ff"/></linearGradient>
-  <linearGradient id="right"><stop stop-color="#d5ccff"/><stop offset=".28" stop-color="#f5f2ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
-  <path id="star" d="M0-10Q1-1 8 0 1 1 0 10 -1 1-8 0 -1-1 0-10Z"/>
-</defs>
-<ellipse cx="212" cy="114" rx="132" ry="7" fill="#9381e0" opacity=".13"/>
-<path d="M1 76C39 31 90 53 68 71 53 82 48 38 109 36 153 35 158 12 146 13 133 15 158 47 224 22" stroke="#9380dd" stroke-dasharray="4 5" stroke-width="1.4" stroke-linecap="round"/>
-<g stroke="#6048c3" stroke-width="1.6" stroke-linejoin="round">
- <path d="M216 20 264 4 244 35 237 23Z" fill="#e9e3ff"/>
- <path d="m237 23-3 9 30-28Z" fill="#ab96fc"/>
- <path d="m234 32-2-11 32-17Z" fill="#ccbcff"/>
-</g>
-<g stroke="#7964cc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
- <path fill="#c0b2f9" d="M296 106Q307 76 337 73Q332 96 296 106M301 95Q284 63 301 45Q315 68 301 95"/>
- <path fill="#a492ee" d="M305 90Q298 55 331 33Q336 61 305 90"/>
- <path d="M300 105q11-36 24-57m-23 42-1-25m6 33 19-16"/>
- <path fill="#c2b6fa" d="M131 105Q127 68 92 58Q91 93 131 105"/>
- <path d="M130 104Q120 87 103 72"/>
-</g>
-<g stroke="#49388e" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
- <path fill="#8062ee" d="m98 99 28-42 79 17 76-16 34 39-2 5-97 12q-8 10-20 1l-96-10Z"/>
- <path fill="#a895ff" d="m98 99 32-46 75 21 77-20 33 43-100 12q-9 12-20 1Z"/>
- <path fill="#d2c7ff" d="m110 96 24-44q44-5 71 20 20-19 73-19l24 41-94 15Z"/>
- <path fill="#efebff" d="m113 91 20-41c24-4 53-3 72 19 22-18 55-22 76-19l18 40-94 18Z"/>
- <path fill="url(#left)" d="M205 108Q168 88 118 87l18-44q42-4 69 22Z"/>
- <path fill="url(#right)" d="M205 108q39-23 89-23l-18-44q-43-3-71 24Z"/>
- <path d="M205 65v42"/>
-</g>
-<g stroke="#b6a7ed" stroke-width="1.65" stroke-linecap="round">
- <path d="M145 54q26 0 46 14m-49-7q26 1 48 14m-51-7q26 1 49 13m-51-6q19 0 32 6m47-13q19-14 50-17m-48 24q19-13 50-17m-48 24q21-13 51-17m-47 22q13-8 25-10"/>
-</g>
-<path d="M165 93q10 4 14 6l-11 20-4-8-10 3Z" fill="#ffc66d" stroke="#654575" stroke-width="1.6" stroke-linejoin="round"/>
-<g fill="#ffbc4e" stroke="#e29630" stroke-width=".7"><use href="#star" transform="translate(96 37) scale(1.12)"/><use href="#star" transform="translate(288 23) scale(.85)"/><use href="#star" transform="translate(352 91) scale(.7)"/></g>
-<g fill="#9078ee"><use href="#star" transform="translate(183 37) scale(.6)"/><use href="#star" transform="translate(72 97)"/><circle cx="340" cy="57" r="2.3"/><circle cx="121" cy="28" r="2.2"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 158" fill="none">
+ <defs>
+  <linearGradient id="sea" x1="0" x2=".95" y2=".9"><stop stop-color="#a2f5ed"/><stop offset=".5" stop-color="#4adccf"/><stop offset="1" stop-color="#00a9b5"/></linearGradient>
+  <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#edf6ff"/><stop offset="1" stop-color="#acd0ff"/></linearGradient>
+  <linearGradient id="sky" x1=".05" x2=".96" y2="1"><stop stop-color="#83c6ff"/><stop offset=".37" stop-color="#388aff"/><stop offset="1" stop-color="#1744ea"/></linearGradient>
+  <linearGradient id="rim" x2=".7" y2="1"><stop stop-color="#fff" stop-opacity=".96"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+  <linearGradient id="shade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".54"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="star" x2=".8" y2="1"><stop stop-color="#ffde82"/><stop offset="1" stop-color="#ffac24"/></linearGradient>
+  <filter id="blur" x="-60%" y="-200%" width="220%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+  <filter id="drop" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#194791" flood-opacity=".2"/></filter>
+  <path id="spark" d="M0-15C1-5 5-1 14 0 5 1 1 5 0 15-1 5-5 1-14 0-5-1-1-5 0-15"/>
+ </defs>
+ <path d="M6 110C64 117 83 56 43 66S70 152 193 87 333 9 374 47" stroke="#7cb5ff" stroke-opacity=".76" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 6"/>
+ <ellipse cx="210" cy="136" rx="86" ry="6" fill="#5388ea" opacity=".23" filter="url(#blur)"/>
+ <g transform="translate(108 49) rotate(-18) skewX(-4)" filter="url(#drop)">
+  <rect y="3" width="112" height="77" rx="14" fill="#21bdba"/>
+  <rect width="112" height="77" rx="14" fill="url(#sea)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M17 21h43M17 31h31" stroke="white" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(153 21) rotate(2)" filter="url(#drop)">
+  <rect y="3" width="118" height="85" rx="15" fill="#92b9fa"/>
+  <rect width="118" height="85" rx="15" fill="url(#glass)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M18 17h36M18 27h19" stroke="#93bfff" stroke-linecap="round" stroke-width="5"/>
+ </g>
+ <g transform="translate(187 31) rotate(13) skewX(-4)" filter="url(#drop)">
+  <rect x="1" y="4" width="121" height="85" rx="16" fill="#1653e7"/>
+  <rect width="122" height="86" rx="16" fill="url(#sky)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M2 16Q3 2 17 2H103Q119 2 120 16v9C58 10 33 56 2 42Z" fill="url(#shade)" opacity=".32"/>
+  <g fill="white" fill-rule="evenodd">
+   <path d="M27 62 42 21h9l15 41h-8l-3.7-11H38.8L35 62Zm14-17h11l-5.5-16Z"/>
+   <path d="M69 41c1-7 6-11 14-11 8 0 13 4 13 12v20h-7v-4c-2 3-6 5-10 5-7 0-11-4-11-10 0-7 5-10 16-10h5v-1c0-4-2-6-6-6-4 0-6 1-7 5Zm20 7h-5c-7 0-9 2-9 5s2 4 6 4c5 0 8-3 8-7Z"/>
+  </g>
+ </g>
+ <use href="#spark" transform="translate(94 38) scale(.94)" fill="url(#star)"/>
+ <use href="#spark" transform="translate(318 87) scale(.82)" fill="#448fff"/>
+ <use href="#spark" transform="translate(333 71) scale(.39)" fill="#66c7f7"/>
+ <circle cx="77" cy="92" r="4" fill="#559dfa"/><circle cx="293" cy="27" r="3" fill="#5edece"/>
 </svg>

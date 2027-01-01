@@ -3,17 +3,15 @@ import math
 import pytest
 from fastapi.testclient import TestClient
 
-from memory_lab.forecast import DIFFICULTY, LOGS, PROCESSED, dhp_step
+from memory_lab.forecast import dhp_step
 from memory_lab.web import create_app
 
 
 @pytest.fixture(scope="module")
 def client():
-    if not DIFFICULTY.exists() or not (LOGS.exists() or (PROCESSED/"observations.tsv").exists()):
-        pytest.skip("Requires the local MaiMemo sample")
     with TestClient(create_app()) as server:
-        if server.app.state.planner.stats.get("input_reviews") != 1_081_771:
-            pytest.skip("Expected counts refer to the original local sample")
+        if server.app.state.planner.stats.get("pooled_reviews") != 1_058_828:
+            pytest.skip("Expected counts refer to the original sample or its snapshot")
         yield server
 
 
@@ -72,6 +70,7 @@ def test_ssp_method_and_legacy(client):
         result = client.post("/api/forecast", json=dict(data, method="ssp", goal=goal)).json()
         assert result["interval"] == 2 and result["method"] == "ssp"
         assert result["half"] == pytest.approx(9.730578)
+        assert result["comparison"] == legacy["fit"]
     assert client.post("/api/forecast", json=dict(data, method="invalid")).status_code == 422
 
 
@@ -84,6 +83,7 @@ def test_ssp_unknown_and_finished(client):
 
 
 def test_starter_without_private_data(tmp_path, monkeypatch):
+    monkeypatch.setattr("memory_lab.snapshot.SNAPSHOT", tmp_path / "missing.json.gz")
     monkeypatch.setattr("memory_lab.forecast.DIFFICULTY", tmp_path / "missing.tsv")
     with TestClient(create_app()) as client:
         data = {"word": "Serendipity", "history": [{"days": 1, "recalled": True}]}

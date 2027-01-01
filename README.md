@@ -10,9 +10,9 @@
   <a href="docs/api.md">API</a>
 </p>
 
-[![Memory Lab in Starter mode showing a review in two days and 87% predicted recall for Serendipity](reports/planner.png)](https://memorylab-manish.netlify.app/)
+[![Memory Lab showing a review in two days and 87% predicted recall for Serendipity](reports/planner.png)](https://memorylab-manish.netlify.app/)
 
-**[Try Memory Lab in your browser](https://memorylab-manish.netlify.app/)** with no account, installation or dataset. Choose a difficulty, enter your study history and explore how the next review date changes.
+**[Try Memory Lab in your browser](https://memorylab-manish.netlify.app/)** with no sign-in or setup. Enter a word, choose your study history and see when to practise. Try **apple** (1/10) and **acquiesce** (10/10) with the same history to see how difficulty affects the result.
 
 **Opening example.** Imagine you learned *Serendipity* yesterday and remembered it today. Memory Lab recommends another review in **two days**. If you skip practice entirely, the model puts your chance of recall at 50% after about **9.7 days**. That second number is an estimate, never a deadline for forgetting.
 
@@ -33,7 +33,15 @@ On Windows PowerShell, use `py -m venv .venv` and `.\.venv\Scripts\Activate.ps1`
 
 Open [the local planner](http://127.0.0.1:8765/) and leave the terminal running. Press **Ctrl+C** to stop the server.
 
-**Starter mode works without a dataset.** It uses the same scheduler with editable starting ratings. Serendipity starts at 7/10 to reproduce the example. Other words and phrases start at 6/10. The [optional MaiMemo files](docs/data.md) enable word lookup, spelling estimates for unfamiliar English words and fitted forgetting curves.
+## Where the predictions come from
+
+The browser and a clean checkout include a [compact model](docs/data.md#the-model-in-the-planner) built from the project's MaiMemo sample. We grouped **1,058,828 reviews** after cleaning and kept **2,185 fitted curves** with at least 30 usable reviews each.
+
+- **MaiMemo match** looks up one of 17,079 distinct spellings. You can edit the rating.
+- **Spelling estimate** uses a regression trained on letter pairs and triples for unfamiliar English words.
+- **Default estimate** starts at 6/10 when the evidence is too weak, including many phrases.
+
+Open **See why** for the calculation. For the opening example, a group of 11,616 reviews with the same difficulty and history gives a fitted half-life of **9.85 days**. Recall goal uses that estimate directly. SSP-MMC uses the published model and shows the group estimate for comparison.
 
 ## Plan your first review
 
@@ -77,7 +85,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Open [the static preview](http://127.0.0.1:8080/) and check that the opening example recommends two days. Press **Ctrl+C** to stop the preview.
 
-The build exports the [Python solver’s cost table](memory_lab/ssp.py). The [browser planner](web/browser-planner.js) uses it to compare review days without sending study history to a server. Both scheduling methods use editable Starter mode ratings on the public site. The optional dataset and FastAPI endpoints are available locally.
+The build exports the [Python solver’s cost table](memory_lab/ssp.py). The [browser planner](web/browser-planner.js) uses it to compare review days without sending study history to a server. The build includes the reviewed word ratings, spelling weights and group estimates. Raw logs, learner identifiers and FastAPI endpoints stay local.
 
 **[Read the deployment guide](docs/deployment.md)** for build settings, release verification, manual previews and troubleshooting.
 
@@ -90,4 +98,8 @@ python -m pytest -q
 
 The [solver tests](tests/test_ssp.py) independently check all 228,996 state and delay combinations against the resulting policy. Tests tied to the original local sample skip when the files are absent. The [preprocessing tests](tests/test_phase1.py) use synthetic reviews.
 
-The current planner does not load the archived model files. Raw and processed data stay outside Git. See [MaiMemo’s dataset terms](https://huggingface.co/datasets/Maimemo/student-memory-logs) before obtaining data. Bundled fonts include the [DM Sans](web/fonts/dm-sans-LICENSE.txt) and [Lora](web/fonts/lora-LICENSE.txt) licenses.
+## Data attribution
+
+The bundled model adapts word ratings and grouped observations from [MaiMemo Student Memory Logs](https://huggingface.co/datasets/Maimemo/student-memory-logs), Ye, Su & Cao (2022), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Use the data and derivative model for noncommercial purposes with attribution. See the [data guide](docs/data.md) for cleaning, regression and weighted fitting steps.
+
+Bundled fonts include the [DM Sans](web/fonts/dm-sans-LICENSE.txt) and [Lora](web/fonts/lora-LICENSE.txt) licenses.

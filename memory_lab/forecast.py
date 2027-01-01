@@ -11,6 +11,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import lsqr
 
+from memory_lab import snapshot
 from memory_lab.phase1 import run
 from memory_lab.ssp import dhp_step, policy, replay, schedule
 
@@ -40,6 +41,14 @@ class SpellingModel:
         self.center = np.mean([d for _, d in examples])
         target = np.array([d for _, d in examples]) - self.center
         self.coef = lsqr(self.matrix(rows), target, damp=math.sqrt(40), iter_lim=80)[0]
+
+    @classmethod
+    def from_weights(cls, center, weights):
+        model = cls.__new__(cls)
+        model.center = center
+        model.columns = {part: i for i, part in enumerate(weights)}
+        model.coef = np.array(list(weights.values()))
+        return model
 
     def matrix(self, rows):
         indices, values, offsets = [], [], [0]
@@ -86,6 +95,15 @@ class Planner:
         self.folded = {}
         self.model = None
         if not DIFFICULTY.is_file():
+            if snapshot.SNAPSHOT.is_file():
+                data = snapshot.read()
+                self.words = dict(data["words"])
+                self.folded = {k.casefold(): v for k, v in self.words.items()}
+                self.model = SpellingModel.from_weights(data["center"], data["weights"])
+                self.stats = data["stats"]
+                for key, (h, count, points) in data["groups"].items():
+                    band, times, answers = key.split("|")
+                    self.curves[int(band), times, answers] = dict(h=h, count=count, points=points)
             return
         self.words = {normalize(r["w"]): int(r["d"]) for r in table(DIFFICULTY)}
         self.folded = {k.casefold(): v for k, v in self.words.items()}
@@ -107,6 +125,8 @@ class Planner:
             if key in self.curves and 0 < p < 1:
                 self.curves[key]["points"].append([int(r["delta_t"]), int(r["total_cnt"]), p])
 
+        self.stats.update(word_count=len(self.words), group_count=len(self.curves))
+
     def lookup(self, text):
         word = normalize(text)
         folded = word.casefold()
@@ -121,12 +141,22 @@ class Planner:
             return 6, "default"
         return estimate, "spelling"
 
+    def matching_curve(self, band, history):
+        """A comparison requires the entire ordered history, in whole days."""
+        if any(days != int(days) for days, _ in history):
+            return None
+        gaps = "0" + "".join(f",{int(days)}" for days, _ in history)
+        answers = "0" + "".join(f",{int(answer)}" for _, answer in history)
+        return self.curves.get((band, gaps, answers))
+
     def forecast(self, word, history, goal, override=None, method="threshold"):
         band, source = self.lookup(word)
         d = override or band
         if method == "ssp":
             return dict(word=normalize(word), band=d, suggested=band, source=source,
-                        method=method, **schedule(d, history))
+                        method=method, stats=self.stats,
+                        comparison=self.matching_curve(d, history),
+                        **schedule(d, history))
         if method != "threshold":
             raise ValueError("Unknown scheduling method")
         initial = d

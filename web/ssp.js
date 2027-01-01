@@ -27,6 +27,7 @@ function explainSSP(a) {
       <h3>1. Estimate memory strength</h3>
       <p>${source} Your word starts at <b>${a.band}/10</b>. We use the published memory model to replay your reviews in order.</p>
       <p>Your current half-life is <b>${fixed(a.half)} days</b>. Wait that long without practising and the model puts your chance of remembering at 50%.</p>
+      ${a.comparison?`<p class="benchmark"><b>MaiMemo comparison</b><br>${fmt(a.comparison.count)} reviews with the same starting difficulty, gaps and answers give a fitted half-life of <b>${fixed(a.comparison.h)} days</b>. Recall goal uses this fit. SSP-MMC uses the paper’s model above.</p>`:""}
       <details><summary>Trace my study history ${icon("down")}</summary>
         <p>Starting half-life · ${fixed(a.initial)} days</p>
         ${rows?`<div class="steps"><table><thead><tr><th>Gap</th><th>Chance</th><th>Result</th><th>Level</th><th>New half-life</th></tr></thead><tbody>${rows}</tbody></table></div>`:"<p>No later reviews yet.</p>"}
